@@ -1,0 +1,26 @@
+[package]
+name = "textguard-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "中文文本守卫：daachorse 敏感词定位 / N-gram 拼写检查 / 模糊搜索 / 相似文本召回（WASM）"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+daachorse = "=3.0.3"
+jieba-rs = { version = "=0.11.0", default-features = false }
+lede = { version = "=0.5.1", default-features = false }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.151"
+serde-wasm-bindgen = "=0.6.5"
+thiserror = "=2.0.19"
+wasm-bindgen = "=0.2.126"
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

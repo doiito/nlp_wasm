@@ -1,0 +1,25 @@
+{
+  "name": "textguard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "中文文本守卫：敏感词定位 / N-gram 拼写检查 / 模糊搜索 / 相似文本召回 / 文章摘要（Rust + WebAssembly）",
+  "license": "MIT",
+  "scripts": {
+    "build:wasm": "wasm-pack build crates/textguard-core --target web --release --out-dir pkg --no-pack --no-opt",
+    "dev": "npm run build:wasm && vite --host localhost",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run build:wasm && npm run typecheck && vite build",
+    "preview": "vite preview --host localhost",
+    "test:rust": "cargo test --offline",
+    "test:e2e": "npm run build && playwright test",
+    "test": "npm run test:rust && npm run verify:data && npm run test:e2e",
+    "verify:data": "python3 scripts/verify_data.py"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@types/node": "22.15.30",
+    "typescript": "5.9.3",
+    "vite": "8.3.5"
+  }
+}

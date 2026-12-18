@@ -1,0 +1,11 @@
+node_modules
+target/
+crates/textguard-core/pkg/
+dist/
+test-results/
+playwright-report/
+docs/superpowers/
+.codegraph/
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>文本守卫 · TextGuard · 文本检查与文章摘要</title>
+  <link rel="stylesheet" href="/demo/demo.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">守</span>
+      <div>
+        <strong>文本守卫</strong>
+        <small>Rust · WebAssembly · daachorse · jieba-rs · lede</small>
+      </div>
+    </div>
+    <div class="version">v<span id="version">0.1.0</span></div>
+  </header>
+
+  <main class="workspace">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">TEXT GUARD</span>
+        <h1>敏感词定位、N-gram 纠错、模糊搜索、相似召回与文章摘要</h1>
+        <p>全部计算在浏览器本地完成；词库、敏感词、N-gram 统计模型与文档库均可由 JS 从服务器下载后写入 WASM，文章摘要按原句抽取并返回原文位置。</p>
+      </div>
+      <div class="stats" aria-label="已加载数据统计">
+        <div><span data-stat="sensitive" data-testid="stat-sensitive">0</span><small>敏感词</small></div>
+        <div><span data-stat="lexicon" data-testid="stat-lexicon">0</span><small>词库</small></div>
+        <div><span data-stat="bigrams" data-testid="stat-bigrams">0</span><small>二元组</small></div>
+        <div><span data-stat="fuzzy" data-testid="stat-fuzzy">0</span><small>模糊索引</small></div>
+        <div><span data-stat="documents" data-testid="stat-documents">0</span><small>文档</small></div>
+      </div>
+    </section>
+
+    <section class="panel data-panel">
+      <div class="panel-head">
+        <h2>数据源</h2>
+        <span id="data-status" class="data-status" data-testid="data-status" role="status" aria-live="polite">正在初始化 WASM…</span>
+      </div>
+      <div class="data-actions">
+        <button id="load-server" type="button">从服务器重新加载</button>
+        <button id="load-custom" type="button" data-testid="load-custom">追加示例自定义词库</button>
+        <label class="file-button">导入自定义词库<input id="lexicon-file" type="file" accept=".txt,.tsv,text/plain" data-testid="lexicon-file" hidden /></label>
+        <label class="file-button">导入敏感词<input id="sensitive-file" type="file" accept=".jsonl,.json,.txt,text/plain" data-testid="sensitive-file" hidden /></label>
+        <label class="file-button">导入文档<input id="documents-file" type="file" accept=".jsonl,.json,text/plain" data-testid="documents-file" hidden /></label>
+      </div>
+      <p class="hint">默认从 <code>/data/</code> 下载 <code>lexicon.txt</code>、<code>sensitive_words.jsonl</code>、<code>bigram_counts.txt</code>、<code>documents.jsonl</code>，再调用 wasm 的 <code>loadLexicon / loadSensitiveJsonl / loadBigrams / loadDocumentsJsonl</code>；示例自定义词库与本地文件通过 <code>addLexicon / addSensitiveJsonl</code> 追加。</p>
+    </section>
+
+    <section class="panel summary-panel">
+      <div class="panel-head">
+        <h2>文章摘要</h2>
+        <span class="panel-note">lede 抽取式摘要 · 中文 jieba 适配 · 每句可回原文定位</span>
+      </div>
+      <textarea id="summary-input" data-testid="summary-input" rows="8" spellcheck="false">人工智能正在改变内容生产。大模型可以快速生成文章、摘要和问答，但也会产生事实错误。
+
+企业需要在效率与可靠性之间取得平衡。检索增强生成把外部知识注入模型，可以降低幻觉，并让答案更容易追溯。
+
+与此同时，本地化推理成为趋势。小型模型在浏览器中运行，减少数据外传，也降低延迟。
+
+文本守卫把敏感词定位、错别字检查、模糊搜索和摘要抽取放在同一个 WebAssembly 模块里。业务系统只需下载数据文件并调用 JS 接口，就能在本地完成内容审核与摘要。</textarea>
+      <div class="toolbar">
+        <label class="inline-field">目标字数 <input id="summary-length" data-testid="summary-length" type="number" min="20" max="20000" value="240" /></label>
+        <label class="inline-field">语言
+          <select id="summary-language" data-testid="summary-language">
+            <option value="auto" selected>自动</option>
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <button id="summarize" type="button" class="primary" data-testid="summarize">生成摘要</button>
+        <span id="summary-meta" data-testid="summary-meta" class="summary"></span>
+      </div>
+      <div id="summary-output" class="summary-output" data-testid="summary-output" aria-live="polite"></div>
+      <div id="summary-list" class="hit-list" data-testid="summary-list"></div>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>敏感词检测</h2>
+          <span class="panel-note">Aho-Corasick · 精确定位</span>
+        </div>
+        <textarea id="sensitive-input" data-testid="sensitive-input" rows="5" spellcheck="false">请加微信联系客服，扫码领取福利；身份证号和银行卡号请勿外发。</textarea>
+        <div class="toolbar"><button id="detect-sensitive" type="button" class="primary" data-testid="detect-sensitive">检测敏感词</button><span id="sensitive-summary" data-testid="sensitive-summary" class="summary"></span></div>
+        <div id="sensitive-highlight" class="highlight" aria-label="高亮结果"></div>
+        <div id="sensitive-list" class="hit-list" data-testid="sensitive-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>N-gram 拼写检查</h2>
+          <span class="panel-note">jieba 分词 · 二元组语言模型</span>
+        </div>
+        <textarea id="spell-input" data-testid="spell-input" rows="5" spellcheck="false">我门去公园散步，请测式一下新功能，需耍确认后再发布。</textarea>
+        <div class="toolbar"><button id="check-spelling" type="button" class="primary" data-testid="check-spelling">检查错别字</button><span id="spell-summary" data-testid="spell-summary" class="summary"></span></div>
+        <div id="spell-list" class="hit-list" data-testid="spell-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>模糊搜索</h2>
+          <span class="panel-note">字符倒排 · Dice + Levenshtein</span>
+        </div>
+        <div class="toolbar"><input id="fuzzy-input" data-testid="fuzzy-input" type="text" value="测式" spellcheck="false" /><input id="fuzzy-limit" type="number" min="1" max="50" value="8" aria-label="返回数量" /><button id="fuzzy-search" type="button" class="primary" data-testid="fuzzy-search">搜索</button></div>
+        <div id="fuzzy-list" class="hit-list" data-testid="fuzzy-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>相似文本召回</h2>
+          <span class="panel-note">字符 N-gram 余弦</span>
+        </div>
+        <textarea id="similar-input" data-testid="similar-input" rows="3" spellcheck="false">Rust WebAssembly 浏览器本地运行</textarea>
+        <div class="toolbar"><button id="similar-search" type="button" class="primary" data-testid="similar-search">召回相似文档</button></div>
+        <div id="similar-list" class="hit-list" data-testid="similar-list"></div>
+      </section>
+
+      <section class="panel wide">
+        <div class="panel-head">
+          <h2>中文分词</h2>
+          <span class="panel-note">jieba-rs · 自定义词典即时生效</span>
+        </div>
+        <div class="toolbar"><input id="segment-input" data-testid="segment-input" type="text" value="我们去公园散步，然后测试新功能。" spellcheck="false" /><button id="segment-run" type="button" class="primary" data-testid="segment-run">分词</button></div>
+        <div id="segment-list" class="token-list" data-testid="segment-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/demo/main.ts"></script>
+</body>
+</html>

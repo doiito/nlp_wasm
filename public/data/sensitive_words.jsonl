@@ -1,0 +1,32 @@
+# 示例敏感词库（仅供组件演示，请勿用于生产内容审核）。每行一个 JSON 对象。
+# 字段：word(必填，别名 text/term/pattern)、category(分类)、level(1-3 风险等级)、note(备注)
+{"word":"加微信","category":"广告导流","level":2,"note":"站外引流"}
+{"word":"扫码领取","category":"广告导流","level":2,"note":"诱导扫码"}
+{"word":"免费领取","category":"广告导流","level":1,"note":"诱导性广告"}
+{"word":"私聊我","category":"广告导流","level":2,"note":"私域引流"}
+{"word":"加V信","category":"广告导流","level":2,"note":"变体引流"}
+{"word":"代开发票","category":"违禁交易","level":3,"note":"非法开票"}
+{"word":"办证刻章","category":"违禁交易","level":3,"note":"伪造证件"}
+{"word":"一件代发","category":"广告导流","level":1,"note":"微商广告"}
+{"word":"刷单返利","category":"涉诈风险","level":3,"note":"刷单诈骗"}
+{"word":"兼职日结","category":"涉诈风险","level":2,"note":"高发诈骗话术"}
+{"word":"稳赚不赔","category":"涉诈风险","level":3,"note":"投资诈骗"}
+{"word":"安全账户","category":"涉诈风险","level":3,"note":"冒充公检法诈骗"}
+{"word":"冒充客服","category":"涉诈风险","level":3,"note":"冒充身份"}
+{"word":"转账汇款","category":"涉诈风险","level":2,"note":"资金风险"}
+{"word":"刷流水","category":"涉诈风险","level":3,"note":"洗钱风险"}
+{"word":"限时秒杀","category":"垃圾信息","level":1,"note":"营销噪声"}
+{"word":"点击链接","category":"垃圾信息","level":1,"note":"可疑链接"}
+{"word":"中奖了","category":"垃圾信息","level":2,"note":"中奖诈骗"}
+{"word":"蠢货","category":"辱骂攻击","level":2,"note":"人身攻击"}
+{"word":"废物","category":"辱骂攻击","level":2,"note":"人身攻击"}
+{"word":"滚出去","category":"辱骂攻击","level":2,"note":"攻击性言论"}
+{"word":"垃圾玩意","category":"辱骂攻击","level":2,"note":"人身攻击"}
+{"word":"脑子有病","category":"辱骂攻击","level":3,"note":"人身攻击"}
+{"word":"身份证号","category":"隐私风险","level":2,"note":"个人敏感信息"}
+{"word":"银行卡号","category":"隐私风险","level":2,"note":"个人敏感信息"}
+{"word":"手机号码","category":"隐私风险","level":1,"note":"个人敏感信息"}
+{"word":"家庭住址","category":"隐私风险","level":2,"note":"个人敏感信息"}
+{"word":"验证码","category":"隐私风险","level":2,"note":"账户安全信息"}
+{"word":"赌博","category":"违禁交易","level":3,"note":"违法内容"}
+{"word":"走私","category":"违禁交易","level":3,"note":"违法内容"}

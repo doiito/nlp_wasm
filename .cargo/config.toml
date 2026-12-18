@@ -1,0 +1,6 @@
+# 使用 rsproxy 稀疏索引镜像；首次 `cargo fetch` 后可用 `--offline` 离线构建。
+[source.crates-io]
+replace-with = "rsproxy"
+
+[source.rsproxy]
+registry = "sparse+https://rsproxy.cn/index/"
